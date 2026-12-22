@@ -42,8 +42,8 @@ class AppError(Exception):
         return self.definition.code
 
     @property
-    def category(self) -> str:
-        return self.definition.category.name
+    def category(self) -> ErrorCategory:
+        return self.definition.category
 
     @property
     def retryable(self) -> bool:
