@@ -2,6 +2,7 @@ from collections.abc import Awaitable, Callable
 
 from fastapi import Request, Response
 
+from app.api.errors import unexpected_error_response
 from app.core.context import RequestContext, bind_context
 from app.core.ids import new_request_id, parse_request_id
 
@@ -20,7 +21,10 @@ async def request_id_middleware(
     request_id = parse_request_id(header) or new_request_id()
 
     with bind_context(RequestContext(request_id=request_id)):
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception as error:
+            response = unexpected_error_response(error)
 
     response.headers[REQUEST_ID_HEADER] = str(request_id)
     return response
