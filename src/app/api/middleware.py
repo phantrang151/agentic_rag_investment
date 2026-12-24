@@ -13,6 +13,8 @@ REQUEST_ID_HEADER = "X-Request-ID"
 # if not present generate a new one and set it in the response header
 # bind the request id to the request context
 # so that it can be accessed in the request handlers
+# call_next is of type Callable
+# it is a function that takes a Request and returns sth you can await to get a Response
 async def request_id_middleware(
     request: Request,
     call_next: Callable[[Request], Awaitable[Response]],

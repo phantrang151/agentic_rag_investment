@@ -1,5 +1,6 @@
 import logging
 
+from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from app.core.context import current_context
@@ -21,7 +22,7 @@ def to_response(error: AppError) -> JSONResponse:
     )
 
 
-async def handle_app_error(error: AppError) -> JSONResponse:
+async def handle_app_error(request: Request, error: AppError) -> JSONResponse:
     logger.warning("%s: %s", error.code, error.message, exc_info=error.__cause__)
     return to_response(error)
 
