@@ -1,0 +1,31 @@
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+# read from .env file and environment variables,
+# only reads from DB_, ignore other prefixes,
+# and freeze the settings to prevent modification
+class DatabaseSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="DB_", env_file=".env", extra="ignore", frozen=True
+    )
+
+    url: SecretStr
+    pool_min: int = Field(default=1, ge=1)
+    pool_max: int = Field(default=5, ge=1)
+
+
+class AppSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="APP_", env_file=".env", extra="ignore", frozen=True
+    )
+
+    env: Literal["local", "ci", "prod"] = "local"
+    name: str = "agentic-rag-investment"
+    database: DatabaseSettings = Field(default_factory=DatabaseSettings)
+
+
+def load_settings() -> AppSettings:
+    return AppSettings()
