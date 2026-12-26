@@ -22,6 +22,13 @@ class DatabaseSettings(BaseSettings):
     stale_after_s: int = Field(default=300, ge=60)
 
 
+class ObservabilitySettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="OBS_", env_file=".env", extra="ignore", frozen=True, hide_input_in_errors=True
+    )
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+
 class AppSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="APP_", env_file=".env", extra="ignore", frozen=True, hide_input_in_errors=True
@@ -30,6 +37,7 @@ class AppSettings(BaseSettings):
     env: Literal["local", "ci", "prod"] = "local"
     name: str = "agentic-rag-investment"
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
+    observability: ObservabilitySettings = Field(default_factory=ObservabilitySettings)
 
 
 def load_settings() -> AppSettings:

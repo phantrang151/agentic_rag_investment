@@ -9,6 +9,7 @@ from app.api.errors import handle_app_error
 from app.api.middleware import request_id_middleware
 from app.core.context import current_context
 from app.core.errors import AppError
+from app.core.logging import configure_logging
 from app.core.settings import load_settings
 from app.persistence.cleanup import run_cleanup
 from app.persistence.client import DatabaseClient
@@ -17,13 +18,15 @@ from app.persistence.client import DatabaseClient
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # startup
-    settings = load_settings().database
-    db = DatabaseClient(settings)
+    settings = load_settings()
+    configure_logging(settings.observability.log_level)
+    db_settings = settings.database
+    db = DatabaseClient(db_settings)
     await db.open()
     app.state.db = db
-    cleanup = asyncio.create_task(run_cleanup(db, timedelta(seconds=settings.stale_after_s)))
+    cleanup = asyncio.create_task(run_cleanup(db, timedelta(seconds=db_settings.stale_after_s)))
     try:
-        yield  # the app handles requests here
+        yield  # the app handwles requests here
     finally:
         # shutdown
         cleanup.cancel()

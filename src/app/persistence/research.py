@@ -13,12 +13,14 @@ class ResearchRepository:
         self._conn = conn
 
     async def start(self, execution_id: ExecutionId, user_id: UserId, question: str) -> None:
+        # record that a question has arrived, before any work starts.
         await self._conn.execute(
             "insert into rag.research_executions (id, user_id, question) values (%s, %s, %s)",
             (execution_id, user_id, question),
         )
 
     async def _is_saved(self, execution_id: ExecutionId, result: ResearchResult) -> bool:
+        # Is this exact result already in the database?
         cursor = await self._conn.execute(
             "select status, answer, error_code from rag.research_executions where id = %s",
             (execution_id,),
@@ -27,6 +29,8 @@ class ResearchRepository:
         return row == (result.status, result.answer, result.error_code)
 
     async def finish(self, execution_id: ExecutionId, result: ResearchResult) -> None:
+        # save the outcome of a question: the status, the answer and its evidence.
+        # It does this only if the question is still running
         cursor = await self._conn.execute(
             "update rag.research_executions "
             "set status = %s, answer = %s, error_code = %s, finished_at = now() "
@@ -60,6 +64,7 @@ class ResearchRepository:
             )
 
     async def fail_interrupted(self, older_than: timedelta) -> int:
+        # find questions that were started but never finished, and mark them as failed
         cursor = await self._conn.execute(
             "update rag.research_executions "
             "set status = 'failed', error_code = %s, finished_at = now() "
