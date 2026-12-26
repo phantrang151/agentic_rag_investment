@@ -1,10 +1,13 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import psycopg
 from psycopg import AsyncConnection
-from psycopg_pool import AsyncConnectionPool
+from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
+from app.core.errors import AppError
 from app.core.settings import DatabaseSettings
+from app.persistence.errors import DATABASE_UNAVAILABLE, translate
 
 IDLE_IN_TRANSACTION_MS = 60_000
 
@@ -24,7 +27,10 @@ class DatabaseClient:
         )
 
     async def open(self) -> None:
-        await self._pool.open(wait=True, timeout=10)
+        try:
+            await self._pool.open(wait=True, timeout=10)
+        except PoolTimeout as error:
+            raise AppError(DATABASE_UNAVAILABLE, "Could not connect at startup") from error
 
     async def close(self) -> None:
         await self._pool.close()
@@ -35,8 +41,14 @@ class DatabaseClient:
     # then ends the transaction and returns the connection.
     # yield conn hands the connection to your block and pauses there until your block ends
     async def connection(self) -> AsyncIterator[AsyncConnection]:
-        async with self._pool.connection() as conn:
-            yield conn
+        try:
+            async with self._pool.connection() as conn:
+                yield conn
+        except psycopg.Error as error:
+            app_error = translate(error)
+            if app_error is None:
+                raise
+            raise app_error from error
 
     async def _set_limits(self, conn: AsyncConnection) -> None:
         limits = {
