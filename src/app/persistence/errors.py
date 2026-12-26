@@ -14,6 +14,8 @@ DATABASE_UNAVAILABLE = ErrorDef("database.unavailable", DEPENDENCY_UNAVAILABLE, 
 DATABASE_BUSY = ErrorDef("database.busy", DEPENDENCY_UNAVAILABLE)
 DATABASE_TIMEOUT = ErrorDef("database.timeout", DEPENDENCY_TIMEOUT)
 DATABASE_DUPLICATE = ErrorDef("database.duplicate", CONFLICT)
+EXECUTION_ALREADY_FINISHED = ErrorDef("execution.already_finished", CONFLICT)
+EXECUTION_INTERRUPTED_CODE = "execution.interrupted"
 
 
 def translate(error: psycopg.Error) -> AppError | None:
