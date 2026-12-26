@@ -1,11 +1,38 @@
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
+from datetime import timedelta
+
 from fastapi import FastAPI
 
 from app.api.errors import handle_app_error
 from app.api.middleware import request_id_middleware
 from app.core.context import current_context
 from app.core.errors import AppError
+from app.core.settings import load_settings
+from app.persistence.cleanup import run_cleanup
+from app.persistence.client import DatabaseClient
 
-app = FastAPI(title="agentic-rag-investment")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    # startup
+    settings = load_settings().database
+    db = DatabaseClient(settings)
+    await db.open()
+    app.state.db = db
+    cleanup = asyncio.create_task(run_cleanup(db, timedelta(seconds=settings.stale_after_s)))
+    try:
+        yield  # the app handles requests here
+    finally:
+        # shutdown
+        cleanup.cancel()
+        with suppress(asyncio.CancelledError):
+            await cleanup
+        await db.close()
+
+
+app = FastAPI(title="agentic-rag-investment", lifespan=lifespan)
 
 # Register the request ID middleware to handle incoming requests and responses
 # input for the middleware is the request object

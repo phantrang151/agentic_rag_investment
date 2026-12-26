@@ -19,6 +19,7 @@ class DatabaseSettings(BaseSettings):
     acquire_timeout_s: int = Field(default=5, ge=1)
     statement_timeout_ms: int = Field(default=3000, ge=1)
     lock_timeout_ms: int = Field(default=2000, ge=1)
+    stale_after_s: int = Field(default=300, ge=60)
 
 
 class AppSettings(BaseSettings):
