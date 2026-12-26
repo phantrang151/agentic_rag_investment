@@ -9,7 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # and freeze the settings to prevent modification
 class DatabaseSettings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="DB_", env_file=".env", extra="ignore", frozen=True
+        env_prefix="DB_", env_file=".env", extra="ignore", frozen=True, hide_input_in_errors=True
     )
 
     url: SecretStr
@@ -19,11 +19,12 @@ class DatabaseSettings(BaseSettings):
     acquire_timeout_s: int = Field(default=5, ge=1)
     statement_timeout_ms: int = Field(default=3000, ge=1)
     lock_timeout_ms: int = Field(default=2000, ge=1)
+    stale_after_s: int = Field(default=300, ge=60)
 
 
 class AppSettings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="APP_", env_file=".env", extra="ignore", frozen=True
+        env_prefix="APP_", env_file=".env", extra="ignore", frozen=True, hide_input_in_errors=True
     )
 
     env: Literal["local", "ci", "prod"] = "local"
