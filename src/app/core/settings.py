@@ -15,6 +15,10 @@ class DatabaseSettings(BaseSettings):
     url: SecretStr
     pool_min: int = Field(default=1, ge=1)
     pool_max: int = Field(default=5, ge=1)
+    connect_timeout_s: int = Field(default=5, ge=1)
+    acquire_timeout_s: int = Field(default=5, ge=1)
+    statement_timeout_ms: int = Field(default=3000, ge=1)
+    lock_timeout_ms: int = Field(default=2000, ge=1)
 
 
 class AppSettings(BaseSettings):
