@@ -57,6 +57,7 @@ python_version = "3.12"
 strict = true
 files = ["src", "tests"]
 plugins = ["pydantic.mypy"]
+untyped_calls_exclude = ["pymupdf"] 
 
 # ---------- pytest ----------
 [tool.pytest.ini_options]

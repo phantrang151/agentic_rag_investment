@@ -22,6 +22,21 @@ class DatabaseSettings(BaseSettings):
     stale_after_s: int = Field(default=300, ge=60)
 
 
+class IngestionSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="INGEST_",
+        env_file=".env",
+        extra="ignore",
+        frozen=True,
+        hide_input_in_errors=True,
+    )
+    splitter: Literal["recursive", "line"] = "recursive"
+    chunk_size: int = Field(default=1000, ge=100)
+    chunk_overlap: int = Field(default=150, ge=0)
+    embedding_model: str = Field(default="ibm-granite/granite-embedding-small-english-r2")
+    pdf_folder: str = Field(default="data/pdf")
+
+
 class ObservabilitySettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="OBS_", env_file=".env", extra="ignore", frozen=True, hide_input_in_errors=True
@@ -38,6 +53,7 @@ class AppSettings(BaseSettings):
     name: str = "agentic-rag-investment"
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
     observability: ObservabilitySettings = Field(default_factory=ObservabilitySettings)
+    ingestion: IngestionSettings = Field(default_factory=IngestionSettings)
 
 
 def load_settings() -> AppSettings:
