@@ -5,12 +5,14 @@ from datetime import timedelta
 
 from fastapi import FastAPI
 
+from app.api import admin
 from app.api.errors import handle_app_error
 from app.api.middleware import request_id_middleware
 from app.core.context import current_context
-from app.core.errors import AppError
+from app.core.core_errors import AppError
 from app.core.logging import configure_logging
 from app.core.settings import load_settings
+from app.ingestion.ingestion_background_runner import IngestionRunner
 from app.persistence.cleanup import run_cleanup
 from app.persistence.client import DatabaseClient
 
@@ -22,8 +24,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     configure_logging(settings.observability.log_level)
     db_settings = settings.database
     db = DatabaseClient(db_settings)
+    runner = IngestionRunner(settings.ingestion, db)
+    await runner.open()
+    app.state.ingestion_runner = runner
+    app.state.admin_key = settings.admin.key
+
     await db.open()
     app.state.db = db
+
+    app.include_router(admin.page)
+    app.include_router(admin.router)
     cleanup = asyncio.create_task(run_cleanup(db, timedelta(seconds=db_settings.stale_after_s)))
     try:
         yield  # the app handwles requests here

@@ -4,9 +4,9 @@ from statistics import median
 
 import pymupdf
 
-from app.core.errors import AppError
-from app.ingestion.errors import UNREADABLE_PDF
-from app.ingestion.models import Page
+from app.core.core_errors import AppError
+from app.ingestion.ingestion_errors import UNREADABLE_PDF
+from app.ingestion.ingestion_models import Page
 
 SAME_ROW = 3  # points: words this close in height belong to one row
 NEW_PARAGRAPH = 1.6  # a gap larger than 1.6 times the text height starts a paragraph

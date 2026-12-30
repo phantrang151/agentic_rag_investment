@@ -5,7 +5,7 @@ import psycopg
 from psycopg import AsyncConnection
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
-from app.core.errors import AppError
+from app.core.core_errors import AppError
 from app.core.settings import DatabaseSettings
 from app.persistence.errors import DATABASE_UNAVAILABLE, translate
 

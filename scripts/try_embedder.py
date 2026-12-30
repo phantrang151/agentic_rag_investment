@@ -2,10 +2,10 @@ import time
 from pathlib import Path
 
 from app.core.settings import load_settings
-from app.ingestion.embedder import Embedder
-from app.ingestion.factory import create_model, create_splitter
-from app.ingestion.page_chunker import Chunker
-from app.ingestion.parser import PdfParser
+from app.ingestion.ingestion_service_factory import create_model, create_splitter
+from app.ingestion.tools.embedder import Embedder
+from app.ingestion.tools.page_chunker import Chunker
+from app.ingestion.tools.parser import PdfParser
 
 settings = load_settings().ingestion
 

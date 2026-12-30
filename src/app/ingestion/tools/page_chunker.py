@@ -2,7 +2,7 @@ import logging
 
 from langchain_text_splitters import TextSplitter
 
-from app.ingestion.models import Chunk, Page
+from app.ingestion.ingestion_models import Chunk, Page
 
 logger = logging.getLogger(__name__)
 

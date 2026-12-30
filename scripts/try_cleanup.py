@@ -1,7 +1,7 @@
 import asyncio
 from datetime import timedelta
 
-from app.core.errors import AppError
+from app.core.core_errors import AppError
 from app.core.ids import ExecutionId, new_execution_id
 from app.core.settings import load_settings
 from app.persistence.client import DatabaseClient

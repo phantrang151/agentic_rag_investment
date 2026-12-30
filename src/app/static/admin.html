@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingestion admin</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 16px; color: #222; }
+  form { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+  label { display: grid; gap: 4px; font-size: 14px; }
+  input, button { font: inherit; padding: 8px 12px; border: 1px solid #888; border-radius: 6px; }
+  button { background: #0f6e56; color: #fff; border-color: #0f6e56; cursor: pointer; }
+  button:disabled { background: #999; border-color: #999; cursor: default; }
+  #message { min-height: 1.5em; margin: 16px 0; }
+  #message.error { color: #a32d2d; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 32px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ddd; }
+</style>
+</head>
+<body>
+<h1>Ingestion</h1>
+<form id="form">
+  <label>Admin key <input id="key" type="password" autocomplete="off" required></label>
+  <button id="start">Start ingestion</button>
+  <button id="show" type="button">Show runs</button>
+</form>
+<p id="message" role="status"></p>
+
+<h2>Last run</h2>
+<table>
+  <thead><tr><th>File</th><th>Status</th><th>Pages</th><th>Chunks</th><th>Error</th></tr></thead>
+  <tbody id="files"></tbody>
+</table>
+
+<h2>History</h2>
+<table>
+  <thead><tr><th>Started</th><th>Status</th><th>Loaded</th><th>Skipped</th><th>Failed</th><th>Error</th></tr></thead>
+  <tbody id="runs"></tbody>
+</table>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let timer;
+let polling = false;
+
+async function api(method) {
+  const response = await fetch("/admin/ingestions", { method, headers: { "X-Admin-Key": $("key").value } });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error ? `${body.error.message} (${body.error.code})` : "Request failed");
+  return body;
+}
+
+function say(text, isError = false) {
+  $("message").textContent = text;
+  $("message").className = isError ? "error" : "";
+}
+
+function fill(id, rows) {
+  $(id).replaceChildren(...rows.map((values) => {
+    const row = document.createElement("tr");
+    for (const value of values) row.insertCell().textContent = value ?? "";   // text only, never HTML
+    return row;
+  }));
+}
+
+async function refresh() {
+  clearTimeout(timer);
+  try {
+    const runs = await api("GET");
+    fill("runs", runs.map((r) => [new Date(r.started_at).toLocaleString(), r.status, r.loaded, r.skipped, r.failed, r.error_code]));
+    fill("files", (runs[0]?.results ?? []).map((f) => [f.doc_name, f.status, f.page_count, f.chunk_count, f.error_code]));
+    const running = runs[0]?.status === "running";
+    $("start").disabled = polling = running;
+    if (running) {
+      say("Running. This can take several minutes.");
+      timer = setTimeout(refresh, 2000);          // ask again in 2 seconds
+    } else if (runs[0]) {
+      const r = runs[0];
+      if (r.status === "stopped") say(`Stopped: ${r.error_code}. Files loaded before this stay saved.`, true);
+      else if (r.results.length === 0) say("Finished, but no PDF files were found.", true);
+      else say(`Finished: ${r.loaded} loaded, ${r.skipped} skipped, ${r.failed} failed.`, r.failed > 0);
+    } else say("No runs yet.");
+  } catch (error) {
+    $("start").disabled = polling;
+    say(error.message, true);
+    if (polling) timer = setTimeout(refresh, 5000);   // the run may still be active
+  }
+}
+
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("start").disabled = true;
+  try {
+    await api("POST");
+    await refresh();
+  } catch (error) {
+    $("start").disabled = false;
+    say(error.message, true);
+  }
+});
+$("show").addEventListener("click", refresh);
+</script>
+</body>
+</html>

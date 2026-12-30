@@ -44,6 +44,14 @@ class ObservabilitySettings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
 
+class AdminSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="ADMIN_", env_file=".env", extra="ignore", frozen=True, hide_input_in_errors=True
+    )
+
+    key: SecretStr | None = Field(default=None, min_length=16)  # None: switched off
+
+
 class AppSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="APP_", env_file=".env", extra="ignore", frozen=True, hide_input_in_errors=True
@@ -54,6 +62,7 @@ class AppSettings(BaseSettings):
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
     observability: ObservabilitySettings = Field(default_factory=ObservabilitySettings)
     ingestion: IngestionSettings = Field(default_factory=IngestionSettings)
+    admin: AdminSettings = Field(default_factory=AdminSettings)
 
 
 def load_settings() -> AppSettings:

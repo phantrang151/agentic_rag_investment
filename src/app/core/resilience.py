@@ -4,7 +4,7 @@ import random
 import time
 from collections.abc import Awaitable, Callable
 
-from app.core.errors import AppError
+from app.core.core_errors import AppError
 
 logger = logging.getLogger(__name__)
 

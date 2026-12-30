@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 
-from app.ingestion.parser import PdfParser
+from app.ingestion.tools.parser import PdfParser
 
 path = Path(sys.argv[1])
 page_no = int(sys.argv[2])
