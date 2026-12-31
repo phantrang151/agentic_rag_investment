@@ -24,24 +24,23 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     configure_logging(settings.observability.log_level)
     db_settings = settings.database
     db = DatabaseClient(db_settings)
+    await db.open()  # first: the runner needs the database
+    app.state.db = db
+
     runner = IngestionRunner(settings.ingestion, db)
     await runner.open()
     app.state.ingestion_runner = runner
     app.state.admin_key = settings.admin.key
 
-    await db.open()
-    app.state.db = db
-
-    app.include_router(admin.page)
-    app.include_router(admin.router)
     cleanup = asyncio.create_task(run_cleanup(db, timedelta(seconds=db_settings.stale_after_s)))
     try:
-        yield  # the app handwles requests here
+        yield  # the app handles requests here
     finally:
         # shutdown
         cleanup.cancel()
         with suppress(asyncio.CancelledError):
             await cleanup
+        await runner.close()  # before the database
         await db.close()
 
 
@@ -54,6 +53,8 @@ app = FastAPI(title="agentic-rag-investment", lifespan=lifespan)
 #### FastAPI catches known exception, while middleware catches unknown exception
 app.middleware("http")(request_id_middleware)
 app.exception_handler(AppError)(handle_app_error)
+app.include_router(admin.page)
+app.include_router(admin.router)
 
 
 # Define a health check endpoint that returns the current request ID from the context

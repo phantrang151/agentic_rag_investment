@@ -1,12 +1,14 @@
 import logging
+from typing import TYPE_CHECKING
 
-from sentence_transformers import SentenceTransformer
+if TYPE_CHECKING:  # only for mypy: the library is not installed on GitHub
+    from sentence_transformers import SentenceTransformer
 
 logger = logging.getLogger(__name__)
 
 
 class Embedder:
-    def __init__(self, model: SentenceTransformer):
+    def __init__(self, model: "SentenceTransformer"):
         self.embedding_model = model
 
     def embed(self, texts: list[str]) -> list[list[float]]:
