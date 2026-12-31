@@ -2,7 +2,7 @@ import psycopg
 from psycopg.errors import LockNotAvailable, QueryCanceled, UniqueViolation
 from psycopg_pool import PoolTimeout
 
-from app.core.errors import (
+from app.core.core_errors import (
     CONFLICT,
     DEPENDENCY_TIMEOUT,
     DEPENDENCY_UNAVAILABLE,

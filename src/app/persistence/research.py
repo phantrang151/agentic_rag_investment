@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from psycopg import AsyncConnection
 
-from app.core.errors import AppError
+from app.core.core_errors import AppError
 from app.core.ids import ExecutionId, UserId
 from app.persistence.errors import EXECUTION_ALREADY_FINISHED, EXECUTION_INTERRUPTED_CODE
 from app.research.models import ResearchResult

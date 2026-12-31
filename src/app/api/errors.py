@@ -4,7 +4,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from app.core.context import current_context
-from app.core.errors import INTERNAL_ERROR, AppError
+from app.core.core_errors import INTERNAL_ERROR, AppError
 
 logger = logging.getLogger(__name__)
 

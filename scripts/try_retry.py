@@ -1,7 +1,7 @@
 import asyncio
 import logging
 
-from app.core.errors import AppError, ErrorDef
+from app.core.core_errors import AppError, ErrorDef
 from app.core.resilience import retry
 from app.persistence.errors import DATABASE_TIMEOUT, DATABASE_UNAVAILABLE
 

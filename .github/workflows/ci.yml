@@ -8,10 +8,27 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+    # a temporary PostgreSQL: GitHub starts it before the steps and deletes it afterwards
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-retries 10
+
+    # tells tests/conftest.py where the database is
+    env:
+      TEST_DB_URL: postgresql://postgres:test@localhost:5432/postgres
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -31,5 +48,5 @@ jobs:
       - name: Type check
         run: mypy
 
-      - name: Unit tests
-        run: pytest -m "not integration"
+      - name: All tests
+        run: pytest tests

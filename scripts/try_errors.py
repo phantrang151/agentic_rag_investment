@@ -1,6 +1,6 @@
 import asyncio
 
-from app.core.errors import AppError
+from app.core.core_errors import AppError
 from app.core.settings import load_settings
 from app.persistence.client import DatabaseClient
 
