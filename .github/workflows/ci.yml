@@ -52,6 +52,36 @@ jobs:
         run: pytest tests
   image:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DB_URL: postgresql://postgres:test@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v6
-      - run: docker build -t agentic-rag:test .
+
+      - name: Build the image
+        run: docker build -t agentic-rag:test .
+
+      - name: Create the tables
+        run: |
+          for file in db/migrations/*.sql; do
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file"
+          done
+
+      - name: Start the image
+        run: docker run -d --name api --network host -e DB_URL agentic-rag:test
+
+      - name: Call /health
+        run: curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8000/health
+
+      - name: Show the log
+        if: always()
+        run: docker logs api
