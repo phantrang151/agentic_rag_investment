@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +21,13 @@ class DatabaseSettings(BaseSettings):
     lock_timeout_ms: int = Field(default=2000, ge=1)
     stale_after_s: int = Field(default=300, ge=60)
 
+    @field_validator("url")
+    @classmethod
+    def check_url(cls, url: SecretStr) -> SecretStr:
+        if not url.get_secret_value().startswith("postgresql://"):
+            raise ValueError("DB_URL must start with postgresql://")
+        return url
+
 
 class IngestionSettings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -34,7 +41,7 @@ class IngestionSettings(BaseSettings):
     chunk_size: int = Field(default=1000, ge=100)
     chunk_overlap: int = Field(default=150, ge=0)
     embedding_model: str = Field(default="ibm-granite/granite-embedding-small-english-r2")
-    pdf_folder: str = Field(default="data/pdf")
+    pdf_folder: str = Field(default="data/pdfs")
 
 
 class ObservabilitySettings(BaseSettings):
