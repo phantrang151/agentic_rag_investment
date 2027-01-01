@@ -50,3 +50,8 @@ jobs:
 
       - name: All tests
         run: pytest tests
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -t agentic-rag:test .
