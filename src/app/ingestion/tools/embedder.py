@@ -17,3 +17,11 @@ class Embedder:
         )
         vectors: list[list[float]] = sentence_embeddings.tolist()
         return vectors
+
+    @classmethod
+    def load_model(cls, model_name: str) -> "SentenceTransformer":
+        # imported here: large, slow, and not installed on GitHub
+        import torch
+        from sentence_transformers import SentenceTransformer
+
+        return SentenceTransformer(model_name, model_kwargs={"dtype": torch.float32})
