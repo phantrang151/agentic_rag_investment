@@ -33,10 +33,7 @@ def create_splitter(ing_set: IngestionSettings) -> TextSplitter:
 
 def create_model(ing_set: IngestionSettings) -> "SentenceTransformer":
     # imported here: large, slow, and not installed on GitHub
-    import torch
-    from sentence_transformers import SentenceTransformer
-
-    return SentenceTransformer(ing_set.embedding_model, model_kwargs={"dtype": torch.float32})
+    return Embedder.load_model(ing_set.embedding_model)
 
 
 def create_ingestion_service(
